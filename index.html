@@ -1,0 +1,238 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sci-Fi Crypto Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Ethers v5 -->
+  <script defer src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <!-- Coinbase Wallet SDK -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@coinbase/wallet-sdk@3.9.3/dist/CoinbaseWalletSDK.min.js"></script>
+  <!-- Chart.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      
+      <div class="brand-text">
+        <div class="brand-title">RoboTechi Crypto Dashboard</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnRefresh" class="btn ghost" title="Refresh balances & market panels">Refresh</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+
+      <!-- WORLD MAP HERO -->
+      <article class="card span-12 map-hero">
+        <div class="map-overlay">
+          
+        </div>
+
+        <!-- Ticker under logo (centered) -->
+        <div class="ticker-wrap" aria-label="Crypto ticker">
+          <div class="ticker-title">LIVE TICKER</div>
+          <div class="ticker" id="cryptoTicker">
+            <div class="ticker-track" id="tickerTrack">
+              <span class="ticker-item">Loading prices…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD / quick stats -->
+        <div class="map-hud">
+          <div class="hud-left">
+            <div class="hud-chip">GLOBAL VIEW</div>
+            <div class="hud-sub">Markets • Chains • Signals</div>
+          </div>
+          <div class="hud-right">
+            <div class="hud-stat">
+              <div class="hud-label">Provider</div>
+              <div class="hud-value" id="providerName">—</div>
+            </div>
+            <div class="hud-stat">
+              <div class="hud-label">Chain</div>
+              <div class="hud-value mono" id="chainId">—</div>
+            </div>
+            <div class="hud-stat">
+              <div class="hud-label">Updated</div>
+              <div class="hud-value" id="lastUpdated">—</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- WORLD CLOCKS -->
+      <article class="card span-12">
+        <div class="card-head">
+          <div class="card-title">World Time</div>
+          <div class="subtle">Date + time per timezone (live)</div>
+        </div>
+        <div class="clock-grid" id="clockGrid"></div>
+      </article>
+
+      <!-- WALLET -->
+      <article class="card span-12">
+        <div class="card-head">
+          <div class="card-title">Wallet</div>
+          <div class="pill" id="connStatus">DISCONNECTED</div>
+        </div>
+
+        <div class="wallet-actions">
+          <button id="btnConnectMM" class="btn primary">Connect MetaMask</button>
+          <button id="btnConnectCB" class="btn secondary">Connect Coinbase Wallet</button>
+          <button id="btnDisconnect" class="btn danger" disabled>Disconnect</button>
+        </div>
+
+        <div class="wallet-meta">
+          <div class="meta-item">
+            <div class="meta-label">Active Address</div>
+            <div class="meta-value mono" id="walletAddress">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Network</div>
+            <div class="meta-value" id="walletNetwork">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">ETH Balance (Active)</div>
+            <div class="meta-value" id="walletBalance">—</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Multiple accounts + balances -->
+        <div class="accounts">
+          <div class="accounts-title">All Wallet Accounts (Balances)</div>
+          <div class="accounts-list" id="accountsList">
+            <div class="loading">Connect a wallet to load accounts…</div>
+          </div>
+          <div class="hint">MetaMask often returns multiple accounts. Coinbase Wallet typically returns one.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="send-box">
+          <div class="send-title">Send ETH</div>
+          <div class="send-grid">
+            <label class="field">
+              <span>To</span>
+              <input id="sendTo" class="input" placeholder="0x..." autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Amount (ETH)</span>
+              <input id="sendAmt" class="input" placeholder="0.05" inputmode="decimal" />
+            </label>
+            <button id="btnSend" class="btn primary" disabled>Send</button>
+          </div>
+          <div class="hint" id="sendHint">Connect a wallet to enable sending.</div>
+        </div>
+      </article>
+
+      <!-- BUY COIN (quick panel) -->
+      <article class="card span-12">
+        <div class="card-head">
+          <div class="card-title">Buy Coin</div>
+          <div class="subtle">Opens external on-ramp / exchange pages</div>
+        </div>
+
+        <div class="buy-grid">
+          <label class="field">
+            <span>Coin name / symbol</span>
+            <input id="buyQuery" class="input" placeholder="e.g. Bitcoin, ETH, SOL" />
+          </label>
+
+          <div class="buy-actions">
+            <button id="btnBuyCoinbase" class="btn secondary">Buy on Coinbase</button>
+            <button id="btnBuyGecko" class="btn primary">View on CoinGecko</button>
+          </div>
+        </div>
+
+        <div class="hint">
+          Tip: You can also click “Buy” on any trending coin below.
+        </div>
+      </article>
+
+      <!-- TRENDING -->
+      <article class="card span-12">
+        <div class="card-head">
+          <div class="card-title">Trending Coins</div>
+          <div class="subtle">Source: CoinGecko</div>
+        </div>
+
+        <div class="table">
+          <div class="trow thead trow-extended">
+            <div>#</div>
+            <div>Coin</div>
+            <div>Symbol</div>
+            <div>Score</div>
+            <div>Market Cap Rank</div>
+            <div>Action</div>
+          </div>
+          <div id="trendingRows" class="tbody">
+            <div class="loading">Loading trending coins…</div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="mono">ROBOTECHI CRYPTO DASHBOARD </span> • ALL Rights Reserved
+    </div>
+  </footer>
+
+  <!-- CHART MODAL -->
+  <div id="chartModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="1"></div>
+
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Coin chart">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span id="chartCoinName">Coin</span>
+          <span class="modal-sub mono" id="chartCoinSymbol">—</span>
+        </div>
+        <button class="btn ghost" id="btnCloseChart" title="Close">Close</button>
+      </div>
+
+      <div class="timeframes" id="timeframes">
+        <button class="btn ghost tf active" data-tf="30d">30D</button>
+        <button class="btn ghost tf" data-tf="90d">90D</button>
+        <button class="btn ghost tf" data-tf="ytd">YTD</button>
+        <button class="btn ghost tf" data-tf="1y">1Y</button>
+        <button class="btn ghost tf" data-tf="3y">3Y</button>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="coinChart" height="220"></canvas>
+      </div>
+
+      <div class="modal-foot">
+        <div class="subtle" id="chartStatus">—</div>
+        <div class="modal-actions">
+          <a id="chartGeckoLink" class="btn primary" target="_blank" rel="noopener">CoinGecko</a>
+          <a id="chartBuyLink" class="btn secondary" target="_blank" rel="noopener">Buy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
